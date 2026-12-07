@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Token Launch Radar — pre-token protocols ranked by implied value</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header class="top">
+  <div>
+    <h1>Token Launch Radar</h1>
+    <p class="sub">Every protocol that records no token yet, ranked by what its token would be worth if the protocol's record stayed as it is. A launch is a possibility, never a prediction.</p>
+  </div>
+  <div class="stats" id="stats"></div>
+</header>
+
+<nav class="tabs" id="tabs">
+  <button data-tab="board" class="active">Board</button>
+  <button data-tab="live">Live tokens</button>
+  <button data-tab="model">The model</button>
+</nav>
+
+<section id="tab-board" class="tabpage">
+  <div class="controls">
+    <input id="q" type="search" placeholder="Search name or slug…" aria-label="Search protocols">
+    <select id="cat" aria-label="Category"><option value="">All categories</option></select>
+    <select id="chain" aria-label="Chain"><option value="">All chains</option></select>
+    <label class="check"><input id="watch" type="checkbox"> Watchlist only</label>
+    <select id="sort" aria-label="Sort by">
+      <option value="rank">Sort: rank</option>
+      <option value="implied">Sort: implied value</option>
+      <option value="tvl">Sort: TVL</option>
+      <option value="growth">Sort: 7-day growth</option>
+      <option value="age">Sort: age</option>
+    </select>
+  </div>
+  <p class="hint" id="count"></p>
+  <table id="board">
+    <thead><tr>
+      <th>#</th><th>Protocol</th><th>Category</th><th>Chains</th>
+      <th class="num">TVL</th><th class="num">7d</th><th class="num">Age</th>
+      <th class="num">Implied value</th><th class="num">Multiple</th>
+    </tr></thead>
+    <tbody id="rows"></tbody>
+  </table>
+  <p class="hint">Click a row for its detail view and farm plan. “Records no token” means the snapshot's record carries no token — a protocol on this board may still have one its record does not carry.</p>
+  <article id="detail" class="detail" hidden></article>
+</section>
+
+<section id="tab-live" class="tabpage" hidden>
+  <p class="sub">These protocols already have a token that trades. They are not ranked: the market's own value — the token's market cap — is shown instead, so the board never mixes a model's guess with a traded price.</p>
+  <table id="live">
+    <thead><tr><th>Protocol</th><th>Category</th><th>Chains</th><th class="num">TVL</th><th class="num">Market cap</th><th class="num">7d</th></tr></thead>
+    <tbody id="liveRows"></tbody>
+  </table>
+</section>
+
+<section id="tab-model" class="tabpage" hidden>
+  <h2>How the implied value is built</h2>
+  <p>Every figure comes from the snapshot itself — DefiLlama protocols at or above $5M TVL, fetched once and frozen. No protocol name is ever special-cased; the same function scores every row.</p>
+  <ol class="formula">
+    <li><b>Comparable multiple.</b> For each category, the median market-cap&nbsp;/&nbsp;TVL of the live-token protocols in that category in this snapshot (at least 4 of them); otherwise the global median. This is what the market already pays per dollar of TVL for that kind of protocol.</li>
+    <li><b>Base.</b> TVL × the category multiple.</li>
+    <li><b>Growth.</b> The 7-day TVL change, clamped to −60%…+150%, moves the base by 0.6× the change.</li>
+    <li><b>Maturity.</b> A protocol that has run longer with no token counts for more: 0.55 + up to 0.45 over four years tracked. Unknown listing date counts as one year.</li>
+    <li><b>Breadth.</b> +1.5% per extra chain, up to 8 chains.</li>
+  </ol>
+  <p>Implied value = base × growth × maturity × breadth. Rank 1 is the highest implied value. The watchlist — protocols at or above the $50M floor that record no token and are not wrapped, staked or bridged products — is the floor, never the ceiling: the board ranks every rankable pre-token protocol, below the floor included.</p>
+  <h3>Category multiples from this snapshot</h3>
+  <table id="multiples">
+    <thead><tr><th>Category</th><th class="num">Multiple</th><th class="num">Live protocols</th><th>Source</th></tr></thead>
+    <tbody id="multRows"></tbody>
+  </table>
+  <p class="hint" id="srcLine"></p>
+</section>
+
+<footer>
+  <p>Source: <span id="source"></span> · Snapshot date: <span id="asof"></span> · Model <span id="mver"></span> · Built for the make.fun token-radar bounty. This board is not investment advice and predicts neither whether nor when a token is issued.</p>
+</footer>
+<script src="../data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
